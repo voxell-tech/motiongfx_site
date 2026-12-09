@@ -8,9 +8,9 @@
 // Orygami's turbofan assembling (a MotionGfx timeline, drawn at twice
 // the pixels: scripts/og/turbofan.jpg), fading into the page.
 
-// The page takes the frame's own background (Orygami's lamplight
-// theme), so the frame fades into it without a seam.
-#let bg = rgb("#1c120a")
+// The frame is drawn in Orygami's monokai_vox theme, and the page takes
+// its background (base0), so the frame fades into it without a seam.
+#let bg = rgb("#09090a")
 #set page(width: 1200pt, height: 630pt, margin: 0pt, fill: bg)
 #set text(font: "Helvetica Neue", fill: rgb("#fcfcfa"))
 
