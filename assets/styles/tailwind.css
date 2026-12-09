@@ -5,6 +5,8 @@
 @source "../../shared";
 @import "../../shared/styles.css";
 @import "../../shared/site/site.css";
+/* The logo and its glow. */
+@import "./logo.css";
 
 /* Live demo player (assets/js/mgfx-demo.js). Utility classes written
    directly in that file are invisible to Tailwind: it only scans Typst
@@ -109,6 +111,16 @@ body {
 .mgfx-hero-content {
     @apply relative z-10 flex-1 flex flex-col items-center text-center px-4;
     padding-top: 11svh;
+}
+
+/* The logo above the title, and the nav's (smaller, less spread). */
+.mgfx-hero-logo {
+    @apply h-24 sm:h-32 mb-6;
+}
+.mgfx-logo-nav {
+    height: 1.5rem;
+    vertical-align: middle;
+    --mgfx-spread: 0.35;
 }
 
 .mgfx-hero-title {
