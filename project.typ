@@ -65,6 +65,10 @@
       name: "mgfx-wasm",
       content: url-of-asset("/wasm/js_motiongfx_bg.wasm"),
     )
+    // The kit links /favicon.ico (MotionGfx's mark on a black square,
+    // assets/favicon/); this is the same for a home screen.
+    // `html.link` takes only the standard `rel`s, so a plain element.
+    html.elem("link", attrs: (rel: "apple-touch-icon", href: url-of-asset("/apple-touch-icon.png")))
   },
 )
 
