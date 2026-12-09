@@ -3,6 +3,7 @@
 #import "/components/player.typ" as player
 #import "/components/ordering.typ" as ordering
 #import "/project.typ": newsletter-form
+#import "/components/logo.typ": logo
 
 #tola-meta((
   title: none,
@@ -25,6 +26,7 @@
   html.div(class: "mgfx-hero-scrim")[]
   html.div(class: "mgfx-hero-content", {
     ui.pill("#moxie")[✨ New: Moxie, a visual editor for MotionGfx ↓]
+    logo(class: "mgfx-hero-logo")
     html.h1(class: "mgfx-hero-title", {
       [Motion]
       html.span(class: "mgfx-hero-gfx")[Gfx]

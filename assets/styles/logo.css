@@ -1,0 +1,254 @@
+/* MotionGfx's logo (components/logo.typ), and its glow on hover.
+
+   The mark is assets/images/logo.svg used as a mask, filled with the
+   theme's ink. Over it sits a copy filled with the glow colour, with a
+   tight drop-shadow halo, shown only near the pointer: the stroke
+   lights up where you hover. All CSS:
+
+   - The colour: `--mgfx-glow` is registered with @property, so it can
+     be animated, round Monokai's colours. The animation runs only
+     while the pointer is on the logo, and holds its colour as the glow
+     fades out.
+   - Only where the pointer is: a `.mgfx-logo-track` logo is covered by
+     a 10 x 10 grid of invisible cells, and `:has(i:hover)` sets the
+     hovered cell's centre as `--mgfx-x`/`--mgfx-y`. The glow is masked
+     to a soft spot there, and the spot glides from cell to cell,
+     since those two are registered too. When the pointer leaves, the
+     spot stays put while the glow fades.
+   - A logo without `.mgfx-logo-track` (the nav's) glows all over. */
+
+@property --mgfx-glow {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #78dce8;
+}
+@property --mgfx-x {
+    syntax: "<percentage>";
+    inherits: true;
+    initial-value: 50%;
+}
+@property --mgfx-y {
+    syntax: "<percentage>";
+    inherits: true;
+    initial-value: 50%;
+}
+
+@keyframes mgfx-glow-dark {
+    0%, 100% { --mgfx-glow: #78dce8; }
+    17% { --mgfx-glow: #a9dc76; }
+    33% { --mgfx-glow: #ffd866; }
+    50% { --mgfx-glow: #fc9867; }
+    67% { --mgfx-glow: #ff6188; }
+    83% { --mgfx-glow: #ab9df2; }
+}
+/* monokai_vox's light palette: the same hues, deep enough to glow on
+   a light page. */
+@keyframes mgfx-glow-light {
+    0%, 100% { --mgfx-glow: #1c8ca8; }
+    17% { --mgfx-glow: #269d69; }
+    33% { --mgfx-glow: #cc7a0a; }
+    50% { --mgfx-glow: #e16032; }
+    67% { --mgfx-glow: #e14775; }
+    83% { --mgfx-glow: #7058be; }
+}
+
+.mgfx-logo {
+    /* monokai_vox base8 on dark, base1 on light. */
+    --mgfx-ink: #fcfcfa;
+    /* How far the glow spreads: 1 for the hero's logo. */
+    --mgfx-spread: 1;
+    position: relative;
+    display: inline-block;
+    aspect-ratio: 120 / 99;
+    cursor: pointer;
+    animation: mgfx-glow-dark 4s linear infinite paused;
+}
+/* While hovered the spot glides from cell to cell. Once the pointer
+   leaves, no cell matches and the position would go back to the
+   centre; a delay longer than anyone stays on the page keeps it where
+   it was, so the glow fades out in place. */
+.mgfx-logo-track {
+    transition: --mgfx-x 0s linear 1000000s, --mgfx-y 0s linear 1000000s;
+}
+.mgfx-logo-track:hover {
+    transition: --mgfx-x 160ms ease-out, --mgfx-y 160ms ease-out;
+}
+[data-theme="light"] .mgfx-logo {
+    --mgfx-ink: #111012;
+    animation-name: mgfx-glow-light;
+}
+.mgfx-logo:hover {
+    animation-play-state: running;
+}
+
+.mgfx-logo-mark,
+.mgfx-logo-ink {
+    position: absolute;
+    inset: 0;
+    mask: url("/images/logo.svg") center / contain no-repeat;
+}
+.mgfx-logo-mark {
+    background: var(--mgfx-ink);
+}
+
+/* The glow's box reaches 30% past the logo's on every side, so the
+   shadows have room before the mask cuts them off; the ink inside it
+   sits back on the logo (30 / 160 = 18.75%). */
+.mgfx-logo-glow {
+    position: absolute;
+    inset: -30%;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 280ms ease-out;
+    /* Above the mark: where it shows, the stroke itself is lit. */
+    z-index: 1;
+    /* A tight halo, hugging the stroke. */
+    filter:
+        drop-shadow(0 0 calc(2px * var(--mgfx-spread)) var(--mgfx-glow))
+        drop-shadow(0 0 calc(6px * var(--mgfx-spread)) var(--mgfx-glow))
+        drop-shadow(0 0 calc(12px * var(--mgfx-spread)) var(--mgfx-glow));
+}
+/* The lit stroke: the glow colour, a little toward the ink, so its core
+   reads brightest. */
+.mgfx-logo-glow > .mgfx-logo-ink {
+    inset: 18.75%;
+    background: color-mix(in oklab, var(--mgfx-glow) 75%, var(--mgfx-ink));
+}
+.mgfx-logo:hover > .mgfx-logo-glow {
+    opacity: 1;
+}
+
+/* The spot: the pointer's place in the logo's box, carried into the
+   glow's larger box. Masks are applied after filters, so the shadows
+   are cut to the spot too. Its size is a circle's in the logo's
+   120:99 box. */
+.mgfx-logo-track > .mgfx-logo-glow {
+    mask: radial-gradient(
+        ellipse 30% 36% at calc((var(--mgfx-x) + 30%) / 1.6) calc((var(--mgfx-y) + 30%) / 1.6),
+        #000 0%,
+        #000 20%,
+        transparent 100%
+    );
+}
+
+.mgfx-logo-cells {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    display: grid;
+    grid-template: repeat(10, 1fr) / repeat(10, 1fr);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mgfx-logo {
+        animation: none;
+    }
+    .mgfx-logo-track:hover {
+        transition-duration: 0s;
+    }
+    .mgfx-logo-glow {
+        transition: none;
+    }
+}
+
+/* Each cell's centre, row by row. */
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(1):hover) { --mgfx-x: 5%; --mgfx-y: 5%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(2):hover) { --mgfx-x: 15%; --mgfx-y: 5%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(3):hover) { --mgfx-x: 25%; --mgfx-y: 5%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(4):hover) { --mgfx-x: 35%; --mgfx-y: 5%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(5):hover) { --mgfx-x: 45%; --mgfx-y: 5%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(6):hover) { --mgfx-x: 55%; --mgfx-y: 5%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(7):hover) { --mgfx-x: 65%; --mgfx-y: 5%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(8):hover) { --mgfx-x: 75%; --mgfx-y: 5%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(9):hover) { --mgfx-x: 85%; --mgfx-y: 5%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(10):hover) { --mgfx-x: 95%; --mgfx-y: 5%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(11):hover) { --mgfx-x: 5%; --mgfx-y: 15%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(12):hover) { --mgfx-x: 15%; --mgfx-y: 15%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(13):hover) { --mgfx-x: 25%; --mgfx-y: 15%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(14):hover) { --mgfx-x: 35%; --mgfx-y: 15%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(15):hover) { --mgfx-x: 45%; --mgfx-y: 15%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(16):hover) { --mgfx-x: 55%; --mgfx-y: 15%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(17):hover) { --mgfx-x: 65%; --mgfx-y: 15%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(18):hover) { --mgfx-x: 75%; --mgfx-y: 15%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(19):hover) { --mgfx-x: 85%; --mgfx-y: 15%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(20):hover) { --mgfx-x: 95%; --mgfx-y: 15%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(21):hover) { --mgfx-x: 5%; --mgfx-y: 25%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(22):hover) { --mgfx-x: 15%; --mgfx-y: 25%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(23):hover) { --mgfx-x: 25%; --mgfx-y: 25%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(24):hover) { --mgfx-x: 35%; --mgfx-y: 25%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(25):hover) { --mgfx-x: 45%; --mgfx-y: 25%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(26):hover) { --mgfx-x: 55%; --mgfx-y: 25%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(27):hover) { --mgfx-x: 65%; --mgfx-y: 25%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(28):hover) { --mgfx-x: 75%; --mgfx-y: 25%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(29):hover) { --mgfx-x: 85%; --mgfx-y: 25%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(30):hover) { --mgfx-x: 95%; --mgfx-y: 25%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(31):hover) { --mgfx-x: 5%; --mgfx-y: 35%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(32):hover) { --mgfx-x: 15%; --mgfx-y: 35%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(33):hover) { --mgfx-x: 25%; --mgfx-y: 35%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(34):hover) { --mgfx-x: 35%; --mgfx-y: 35%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(35):hover) { --mgfx-x: 45%; --mgfx-y: 35%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(36):hover) { --mgfx-x: 55%; --mgfx-y: 35%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(37):hover) { --mgfx-x: 65%; --mgfx-y: 35%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(38):hover) { --mgfx-x: 75%; --mgfx-y: 35%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(39):hover) { --mgfx-x: 85%; --mgfx-y: 35%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(40):hover) { --mgfx-x: 95%; --mgfx-y: 35%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(41):hover) { --mgfx-x: 5%; --mgfx-y: 45%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(42):hover) { --mgfx-x: 15%; --mgfx-y: 45%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(43):hover) { --mgfx-x: 25%; --mgfx-y: 45%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(44):hover) { --mgfx-x: 35%; --mgfx-y: 45%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(45):hover) { --mgfx-x: 45%; --mgfx-y: 45%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(46):hover) { --mgfx-x: 55%; --mgfx-y: 45%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(47):hover) { --mgfx-x: 65%; --mgfx-y: 45%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(48):hover) { --mgfx-x: 75%; --mgfx-y: 45%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(49):hover) { --mgfx-x: 85%; --mgfx-y: 45%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(50):hover) { --mgfx-x: 95%; --mgfx-y: 45%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(51):hover) { --mgfx-x: 5%; --mgfx-y: 55%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(52):hover) { --mgfx-x: 15%; --mgfx-y: 55%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(53):hover) { --mgfx-x: 25%; --mgfx-y: 55%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(54):hover) { --mgfx-x: 35%; --mgfx-y: 55%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(55):hover) { --mgfx-x: 45%; --mgfx-y: 55%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(56):hover) { --mgfx-x: 55%; --mgfx-y: 55%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(57):hover) { --mgfx-x: 65%; --mgfx-y: 55%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(58):hover) { --mgfx-x: 75%; --mgfx-y: 55%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(59):hover) { --mgfx-x: 85%; --mgfx-y: 55%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(60):hover) { --mgfx-x: 95%; --mgfx-y: 55%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(61):hover) { --mgfx-x: 5%; --mgfx-y: 65%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(62):hover) { --mgfx-x: 15%; --mgfx-y: 65%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(63):hover) { --mgfx-x: 25%; --mgfx-y: 65%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(64):hover) { --mgfx-x: 35%; --mgfx-y: 65%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(65):hover) { --mgfx-x: 45%; --mgfx-y: 65%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(66):hover) { --mgfx-x: 55%; --mgfx-y: 65%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(67):hover) { --mgfx-x: 65%; --mgfx-y: 65%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(68):hover) { --mgfx-x: 75%; --mgfx-y: 65%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(69):hover) { --mgfx-x: 85%; --mgfx-y: 65%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(70):hover) { --mgfx-x: 95%; --mgfx-y: 65%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(71):hover) { --mgfx-x: 5%; --mgfx-y: 75%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(72):hover) { --mgfx-x: 15%; --mgfx-y: 75%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(73):hover) { --mgfx-x: 25%; --mgfx-y: 75%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(74):hover) { --mgfx-x: 35%; --mgfx-y: 75%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(75):hover) { --mgfx-x: 45%; --mgfx-y: 75%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(76):hover) { --mgfx-x: 55%; --mgfx-y: 75%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(77):hover) { --mgfx-x: 65%; --mgfx-y: 75%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(78):hover) { --mgfx-x: 75%; --mgfx-y: 75%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(79):hover) { --mgfx-x: 85%; --mgfx-y: 75%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(80):hover) { --mgfx-x: 95%; --mgfx-y: 75%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(81):hover) { --mgfx-x: 5%; --mgfx-y: 85%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(82):hover) { --mgfx-x: 15%; --mgfx-y: 85%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(83):hover) { --mgfx-x: 25%; --mgfx-y: 85%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(84):hover) { --mgfx-x: 35%; --mgfx-y: 85%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(85):hover) { --mgfx-x: 45%; --mgfx-y: 85%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(86):hover) { --mgfx-x: 55%; --mgfx-y: 85%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(87):hover) { --mgfx-x: 65%; --mgfx-y: 85%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(88):hover) { --mgfx-x: 75%; --mgfx-y: 85%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(89):hover) { --mgfx-x: 85%; --mgfx-y: 85%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(90):hover) { --mgfx-x: 95%; --mgfx-y: 85%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(91):hover) { --mgfx-x: 5%; --mgfx-y: 95%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(92):hover) { --mgfx-x: 15%; --mgfx-y: 95%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(93):hover) { --mgfx-x: 25%; --mgfx-y: 95%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(94):hover) { --mgfx-x: 35%; --mgfx-y: 95%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(95):hover) { --mgfx-x: 45%; --mgfx-y: 95%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(96):hover) { --mgfx-x: 55%; --mgfx-y: 95%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(97):hover) { --mgfx-x: 65%; --mgfx-y: 95%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(98):hover) { --mgfx-x: 75%; --mgfx-y: 95%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(99):hover) { --mgfx-x: 85%; --mgfx-y: 95%; }
+.mgfx-logo-track:has(> .mgfx-logo-cells > i:nth-child(100):hover) { --mgfx-x: 95%; --mgfx-y: 95%; }

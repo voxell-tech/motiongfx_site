@@ -1,10 +1,13 @@
 #import "@tola/address:0.0.0": url-of-asset
+#import "/components/logo.typ": logo
 
 // What the shared site kit (shared/site/) needs to know about
 // MotionGfx. The site's title, description, and origin live in
 // tola.toml's [site].
 #let project = (
   repo: "https://github.com/voxell-tech/motiongfx",
+  // The nav's top-left: MotionGfx's logo, glowing all over on hover.
+  brand: logo(track: false, class: "mgfx-logo-nav"),
   // SPDX identifier, for the home page's schema.org data.
   license: "MIT",
   // MotionGfx's own OpenCollective project, not the umbrella Voxell
