@@ -17,7 +17,10 @@
   // scripts/og-image.typ). Bump `v` whenever the image changes:
   // Discord, X, and others cache preview images by URL, so the same
   // URL keeps showing the old card.
-  og-image: "/images/og.png?v=2",
+  og-image: "/images/og.png?v=3",
+  og-image-alt: "MotionGfx: motion graphics in plain Rust, on any renderer. Its logo beside a turbofan engine assembling.",
+  // An embed's side on Discord, and a phone's browser bar.
+  theme-color: "#78dce8",
   // The docs sidebar, in reading order: what previous/next walk.
   chapters: (
     (
