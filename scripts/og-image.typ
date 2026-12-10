@@ -4,12 +4,11 @@
 //   typst compile --root . --ppi 72 scripts/og-image.typ assets/images/og.png
 // then bump `og-image`'s `v` in project.typ, so caches fetch it again.
 //
-// MotionGfx's logo and name on the left; on the right, a frame of
-// Orygami's turbofan assembling (a MotionGfx timeline, drawn at twice
-// the pixels: scripts/og/turbofan.jpg), fading into the page.
+// MotionGfx's logo and name on the left; on the right, a frame of the
+// cube wave from voxell.dev (a MotionGfx timeline; voxell_website's
+// scripts/videos/motiongfx), fading into the page.
 
-// The frame is drawn in Orygami's monokai_vox theme, and the page takes
-// its background (base0), so the frame fades into it without a seam.
+// monokai_vox's base0, which the frame is drawn on too.
 #let bg = rgb("#09090a")
 #set page(width: 1200pt, height: 630pt, margin: 0pt, fill: bg)
 #set text(font: "Helvetica Neue", fill: rgb("#fcfcfa"))
@@ -18,9 +17,9 @@
 #let muted = rgb("#939293")
 
 // The frame, filling the right, faded into the page on its left.
-#place(top + right, image("og/turbofan.jpg", height: 630pt))
+#place(top + left, dx: 344pt, image("og/cubes.jpg", height: 630pt))
 #place(top + left, dx: 480pt, rect(
-  width: 300pt,
+  width: 170pt,
   height: 630pt,
   fill: gradient.linear(bg, bg.transparentize(100%)),
 ))
