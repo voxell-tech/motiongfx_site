@@ -17,7 +17,7 @@
   // scripts/og-image.typ). Bump `v` whenever the image changes:
   // Discord, X, and others cache preview images by URL, so the same
   // URL keeps showing the old card.
-  og-image: "/images/og.png?v=5",
+  og-image: "/images/og.png?v=6",
   og-image-alt: "MotionGfx: motion graphics in plain Rust, on any renderer. Its logo beside a rippling field of glowing cubes.",
   // An embed's side on Discord, and a phone's browser bar.
   theme-color: "#78dce8",
@@ -68,8 +68,10 @@
       name: "mgfx-wasm",
       content: url-of-asset("/wasm/js_motiongfx_bg.wasm"),
     )
-    // The kit links /favicon.ico (MotionGfx's mark on a black square,
-    // assets/favicon/); this is the same for a home screen.
+    // The kit links /favicon.ico. Browsers that can, use the SVG
+    // instead, which follows their light or dark mode. The motiongfx
+    // repo's assets/logo/logo.py draws them and the home screen's.
+    html.link(rel: "icon", type: "image/svg+xml", href: url-of-asset("/favicon.svg"))
     // `html.link` takes only the standard `rel`s, so a plain element.
     html.elem("link", attrs: (rel: "apple-touch-icon", href: url-of-asset("/apple-touch-icon.png")))
   },

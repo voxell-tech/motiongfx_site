@@ -1,5 +1,5 @@
-// MotionGfx's logo (motiongfx/assets/logo/), drawn from
-// assets/images/logo.svg as a mask so it takes the theme's ink. On
+// MotionGfx's logo: assets/images/logo.svg, or logo-light.svg on the
+// light theme. The motiongfx repo's assets/logo/logo.py draws them. On
 // hover it glows, in colours that keep changing, and only around the
 // pointer: all CSS, in assets/styles/logo.css.
 //

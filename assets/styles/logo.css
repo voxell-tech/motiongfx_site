@@ -1,9 +1,9 @@
 /* MotionGfx's logo (components/logo.typ), and its glow on hover.
 
-   The mark is assets/images/logo.svg used as a mask, filled with the
-   theme's ink. Over it sits a copy filled with the glow colour, with a
-   tight drop-shadow halo, shown only near the pointer: the stroke
-   lights up where you hover. All CSS:
+   The mark is assets/images/logo.svg, or logo-light.svg on the light
+   theme. Over it sits a copy filled with the glow colour (logo.svg as a
+   mask), with a tight drop-shadow halo, shown only near the pointer:
+   the stroke lights up where you hover. All CSS:
 
    - The colour: `--mgfx-glow` is registered with @property, so it can
      be animated, round Monokai's colours. The animation runs only
@@ -59,7 +59,7 @@
     --mgfx-spread: 1;
     position: relative;
     display: inline-block;
-    aspect-ratio: 120 / 99;
+    aspect-ratio: 120 / 104;
     cursor: pointer;
     animation: mgfx-glow-dark 4s linear infinite paused;
 }
@@ -85,10 +85,15 @@
 .mgfx-logo-ink {
     position: absolute;
     inset: 0;
-    mask: url("/images/logo.svg") center / contain no-repeat;
 }
 .mgfx-logo-mark {
-    background: var(--mgfx-ink);
+    background: url("/images/logo.svg") center / contain no-repeat;
+}
+[data-theme="light"] .mgfx-logo-mark {
+    background-image: url("/images/logo-light.svg");
+}
+.mgfx-logo-ink {
+    mask: url("/images/logo.svg") center / contain no-repeat;
 }
 
 /* The glow's box reaches 30% past the logo's on every side, so the
@@ -121,10 +126,10 @@
 /* The spot: the pointer's place in the logo's box, carried into the
    glow's larger box. Masks are applied after filters, so the shadows
    are cut to the spot too. Its size is a circle's in the logo's
-   120:99 box. */
+   120:104 box. */
 .mgfx-logo-track > .mgfx-logo-glow {
     mask: radial-gradient(
-        ellipse 30% 36% at calc((var(--mgfx-x) + 30%) / 1.6) calc((var(--mgfx-y) + 30%) / 1.6),
+        ellipse 30% 34.5% at calc((var(--mgfx-x) + 30%) / 1.6) calc((var(--mgfx-y) + 30%) / 1.6),
         #000 0%,
         #000 20%,
         transparent 100%
